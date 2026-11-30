@@ -1,0 +1,123 @@
+[project]
+name = "sk-iac-cdk-py"
+version = "0.1.0"
+description = "sk-iac-cdk-py: generated from the skeletons catalog"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+authors = [{ name = "the sk-iac-cdk-py authors" }]
+dependencies = [
+  "aws-cdk-lib==2.278.0",
+  "cdk-nag==3.1.0",
+  "constructs>=10.8,<11",
+  "pydantic>=2.14",
+  "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = [
+  "basedpyright>=1.40",
+  "commitizen>=4.20",
+  "deptry>=0.25",
+  "hypothesis>=6.170",
+  "import-linter>=2.17",
+  "mkdocs-material>=9.8",
+  "mypy>=2.4",
+  "pip-audit>=2.10",
+  "pre-commit>=4.7",
+  "pytest>=9.2",
+  "pytest-cov>=7.1",
+  "ruff>=0.17",
+  "types-pyyaml",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sk_iac_cdk_py"]
+
+# Architecture rules: the stage config is validated before anything is built, so it does not depend on CDK.
+[tool.importlinter]
+root_package = "sk_iac_cdk_py"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "layers: app > stage > stacks > naming/config"
+type = "layers"
+layers = [
+  "sk_iac_cdk_py.app",
+  "sk_iac_cdk_py.stage",
+  "sk_iac_cdk_py.stacks",
+  "sk_iac_cdk_py.naming | sk_iac_cdk_py.config",
+]
+
+[[tool.importlinter.contracts]]
+name = "the stage config is CDK-free"
+type = "forbidden"
+source_modules = ["sk_iac_cdk_py.config"]
+forbidden_modules = ["aws_cdk", "constructs", "cdk_nag"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["infra"]  # infra/ is its own project (make -C infra ci)
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PT", "DTZ", "C4", "PL", "TID", "ARG", "PTH"]
+ignore = ["PLR2004", "E501"]  # the formatter wraps code; long strings and comments are fine
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S603", "PLR0913", "ARG"]
+"scripts/**" = ["S", "PLR", "PTH", "C4"]
+
+[tool.ruff.lint.pylint]
+max-args = 8  # keyword-only arguments count too
+
+[tool.ruff.lint.isort]
+known-first-party = ["sk_iac_cdk_py"]
+
+[tool.mypy]
+strict = true
+python_version = "3.14"
+files = ["src", "tests"]
+plugins = []
+
+[tool.basedpyright]
+include = ["src", "tests"]
+pythonVersion = "3.14"
+typeCheckingMode = "standard"
+reportMissingTypeStubs = false
+# jsii-generated CDK classes name protocol parameters differently (_topic vs topic): false positives.
+# mypy still checks these calls.
+reportArgumentType = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = ["integration: needs Docker (Testcontainers); run with make test-int"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["sk_iac_cdk_py"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "\\.\\.\\."]
+
+[tool.deptry]
+known_first_party = ["sk_iac_cdk_py"]
+
+[tool.deptry.per_rule_ignores]
+DEP002 = ["constructs"]
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_provider = "pep621"
+tag_format = "v$version"
+update_changelog_on_bump = true
+

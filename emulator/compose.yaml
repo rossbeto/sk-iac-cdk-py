@@ -1,0 +1,30 @@
+# Local AWS for the IaC templates (masterplan §6.4): one of two emulators, bound to 127.0.0.1 only.
+#   make emu-up AWS_TARGET=floci | aws-emulator      make emu-down
+name: aws-emulators
+
+services:
+  floci:
+    profiles: [floci]
+    image: floci/floci:2.5.0@sha256:a0fbf944d7f338cc0856f1ef83831ea749ff2be71956eb7a7fce08fc21458e19
+    ports: ["127.0.0.1:14566:4566"]
+    environment:
+      FLOCI_STORAGE_MODE: memory
+      # Unsupported CloudFormation types must fail, never report CREATE_COMPLETE.
+      FLOCI_SERVICES_CLOUDFORMATION_ALLOW_STUB_UNSUPPORTED_RESOURCE_TYPES: "false"
+    mem_limit: 1g
+
+  aws-emulator:
+    profiles: [aws-emulator]
+    image: skeletons/aws-emulator:latest
+    build: ./aws-emulator
+    command: ["-p", "14297"]
+    user: "${EMU_UID:-1000}:${EMU_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      EMULATOR_TELEMETRY: "off"
+    ports: ["127.0.0.1:14297:14297"]
+    volumes:
+      - ${HOME}/.aws/emulator/14297:/home/emulator/.aws/emulator/14297
+    mem_limit: 1g

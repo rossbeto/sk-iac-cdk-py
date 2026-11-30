@@ -1,0 +1,46 @@
+# sk-iac-cdk-py: the `stg` stage (masterplan §6.1). Sizes and protection only; no secrets here.
+# Replace the account ID and the certificate ARN with your own before a real deploy.
+stage: stg
+account: "222222222222"
+region: eu-north-1
+certificate_arn: "arn:aws:acm:eu-north-1:222222222222:certificate/replace-me"
+retain_data: false
+network:
+  cidr: 10.20.0.0/16
+  az_count: 2
+  nat_gateways: 1
+  flow_logs: true
+service:
+  cpu: 512
+  memory_mib: 1024
+  min_count: 2
+  max_count: 3
+  spot: false
+  log_retention_days: 30
+  container_insights: enabled
+  image_tag: latest
+database:
+  instance_class: t4g.small
+  multi_az: false
+  allocated_storage_gib: 20
+  backup_retention_days: 7
+  deletion_protection: true
+  performance_insights: false
+alarms:
+  enabled: true
+  email: ""
+github:
+  # One GitHub OIDC provider per AWS account: set false where another stage (or anything else) already created it.
+  create_oidc_provider: true
+waf: count
+# cdk-nag findings accepted for this stage, each with its reason (masterplan §6.3). Fix before you acknowledge.
+nag_acknowledgements:
+  "AwsSolutions-IAM4": "the ECS task execution role uses the AWS managed AmazonECSTaskExecutionRolePolicy"
+  "AwsSolutions-IAM5[Resource::*]": "ecr:GetAuthorizationToken and CDK log-stream grants need a resource wildcard"
+  "AwsSolutions-IAM5": "CDK grants (log streams, secret versions) use resource wildcards scoped to this stage"
+  "AwsSolutions-ECS2": "only non-secret settings are environment variables; secrets come from Secrets Manager"
+  "AwsSolutions-EC23": "the public ALB accepts HTTP(S) from anywhere by design"
+  "AwsSolutions-SMG4": "rotation of the database secret is set up with the database runbook, not in this skeleton"
+  "AwsSolutions-RDS11": "Postgres keeps its default port; the security group allows only the service"
+  "AwsSolutions-S1": "the access-log bucket does not log itself"
+  "AwsSolutions-RDS3": "stg runs a single-AZ database to save cost; prod is Multi-AZ"

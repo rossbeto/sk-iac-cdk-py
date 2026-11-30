@@ -1,0 +1,50 @@
+# sk-iac-cdk-py: the `ci` stage (masterplan §6.1). Sizes and protection only; no secrets here.
+# Replace the account ID and the certificate ARN with your own before a real deploy.
+stage: ci
+account: "111111111111"
+region: eu-north-1
+certificate_arn: ""
+retain_data: false
+network:
+  cidr: 10.10.0.0/16
+  az_count: 2
+  nat_gateways: 1
+  flow_logs: false
+service:
+  cpu: 256
+  memory_mib: 512
+  min_count: 1
+  max_count: 1
+  spot: true
+  log_retention_days: 7
+  container_insights: disabled
+  image_tag: latest
+database:
+  instance_class: t4g.micro
+  multi_az: false
+  allocated_storage_gib: 20
+  backup_retention_days: 1
+  deletion_protection: false
+  performance_insights: false
+alarms:
+  enabled: false
+  email: ""
+github:
+  # One GitHub OIDC provider per AWS account: set false where another stage (or anything else) already created it.
+  create_oidc_provider: true
+waf: "off"
+# cdk-nag findings accepted for this stage, each with its reason (masterplan §6.3). Fix before you acknowledge.
+nag_acknowledgements:
+  "AwsSolutions-IAM4": "the ECS task execution role uses the AWS managed AmazonECSTaskExecutionRolePolicy"
+  "AwsSolutions-IAM5[Resource::*]": "ecr:GetAuthorizationToken and CDK log-stream grants need a resource wildcard"
+  "AwsSolutions-IAM5": "CDK grants (log streams, secret versions) use resource wildcards scoped to this stage"
+  "AwsSolutions-ECS2": "only non-secret settings are environment variables; secrets come from Secrets Manager"
+  "AwsSolutions-EC23": "the public ALB accepts HTTP(S) from anywhere by design"
+  "AwsSolutions-SMG4": "rotation of the database secret is set up with the database runbook, not in this skeleton"
+  "AwsSolutions-RDS11": "Postgres keeps its default port; the security group allows only the service"
+  "AwsSolutions-S1": "the access-log bucket does not log itself"
+  "AwsSolutions-ECS4": "ci keeps Container Insights off to save cost; stg and prod have it on"
+  "AwsSolutions-ELB2": "ci has no ALB access logs (disposable environment); stg and prod log to S3"
+  "AwsSolutions-VPC7": "ci has no VPC flow logs (disposable environment); stg and prod have them"
+  "AwsSolutions-RDS3": "ci runs a single-AZ database to save cost; prod is Multi-AZ"
+  "AwsSolutions-RDS10": "ci data is disposable; stg and prod have deletion protection"

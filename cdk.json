@@ -1,0 +1,8 @@
+{
+  "app": "uv run --frozen python -m sk_iac_cdk_py.app",
+  "output": "cdk.out/cli",
+  "context": {
+    "aws:cdk:version-reporting": false,
+    "aws:cdk:enable-path-metadata": false
+  }
+}

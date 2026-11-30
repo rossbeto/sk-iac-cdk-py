@@ -1,0 +1,8 @@
+{
+  "name": "sk-iac-cdk-py",
+  "private": true,
+  "description": "The AWS CDK CLI, pinned: `npx cdk diff|deploy` for real AWS. Synth and tests do not need it.",
+  "devDependencies": {
+    "aws-cdk": "2.1149.0"
+  }
+}

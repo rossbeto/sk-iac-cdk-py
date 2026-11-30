@@ -1,0 +1,19 @@
+# Changes here will be overwritten by Copier; never edit this file by hand (use `sk update`).
+_commit: 9c4d2d9
+_src_path: /home/administrator/Documents/code/prj_skeleton
+author: the sk-iac-cdk-py authors
+aws_region: eu-north-1
+container_port: 8000
+description: 'sk-iac-cdk-py: generated from the skeletons catalog'
+github_repository: OWNER/sk-iac-cdk-py
+health_path: /healthz
+licence: MIT
+package_name: sk_iac_cdk_py
+port_base: 14000
+project_name: sk-iac-cdk-py
+project_slug: sk-iac-cdk-py
+python_version: '3.14'
+service_name: sk-iac-cdk-py
+template: iac-cdk-py
+with_database: true
+

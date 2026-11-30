@@ -1,0 +1,32 @@
+# Rules for `make config-check` (scripts/config_check.py; masterplan §5.3): the three stage files must define the
+# same keys, hold no secrets, and prod must be protected. StageConfig checks the same rules when it loads a file.
+[layout]
+format = "yaml"
+deployed = ["ci", "stg", "prod"]
+parity_ignore = ["nag_acknowledgements.*"]
+
+[layout.files]
+ci = "config/ci.yaml"
+stg = "config/stg.yaml"
+prod = "config/prod.yaml"
+
+[invariants.deployed]
+account = "re:\\d{12}"
+"service.log_retention_days" = "set"
+
+[invariants.stg]
+certificate_arn = "re:arn:aws:acm:.+"
+
+[invariants.prod]
+certificate_arn = "re:arn:aws:acm:.+"
+retain_data = "true"
+waf = "block"
+"network.az_count" = "3"
+"network.flow_logs" = "true"
+"service.spot" = "false"
+"service.container_insights" = "enhanced"
+"service.min_count" = "re:[2-9]|[1-9][0-9]+"
+"database.multi_az" = "true"
+"database.deletion_protection" = "true"
+"database.backup_retention_days" = "re:3[0-5]"
+"alarms.enabled" = "true"
